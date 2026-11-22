@@ -72,7 +72,10 @@ function ProfilePage() {
 
   async function saveGender(gender: Gender) {
     const { error } = await supabase.from("profiles").update({ gender }).eq("id", user.id);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
     toast.success("Saved 🩷");
   }
