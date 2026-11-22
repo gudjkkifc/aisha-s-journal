@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, Check, Loader2, Palette } from "lucide-react";
+import { Bell, Camera, Check, Loader2, Moon, Palette } from "lucide-react";
 import { toast } from "sonner";
 
 import { UserAvatar } from "@/components/UserAvatar";
@@ -9,9 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
+import { isMedianApp, requestPushPermission } from "@/lib/median";
 import { supabase } from "@/integrations/supabase/client";
 import { profileQuery, removeMedia, uploadMedia, validatePhoto } from "@/lib/journal";
-import { applyHue, COLOR_PRESETS, DEFAULT_HUE, normalizeHue, swatchColor } from "@/lib/theme";
+import { applyDark, applyHue, type Gender, COLOR_PRESETS, DEFAULT_HUE, normalizeHue, swatchColor } from "@/lib/theme";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
@@ -55,6 +57,30 @@ function ProfilePage() {
       return;
     }
     queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
+  }
+
+  async function saveDark(dark: boolean) {
+    applyDark(dark);
+    const { error } = await supabase.from("profiles").update({ theme_dark: dark }).eq("id", user.id);
+    if (error) {
+      toast.error(error.message);
+      applyDark(profile?.theme_dark ?? false);
+      return;
+    }
+    queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
+  }
+
+  async function saveGender(gender: Gender) {
+    const { error } = await supabase.from("profiles").update({ gender }).eq("id", user.id);
+    if (error) return toast.error(error.message);
+    queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
+    toast.success("Saved 🩷");
+  }
+
+  async function allowNotifications() {
+    const ok = await requestPushPermission();
+    if (ok) toast.success("Notifications are on 🔔");
+    else toast.error("Notifications work in the phone app.");
   }
 
   useEffect(() => {
@@ -184,6 +210,33 @@ function ProfilePage() {
           <Button variant="outline" className="w-full" onClick={() => saveColour(DEFAULT_HUE)}>
             Back to pink 🩷
           </Button>
+        )}
+        <div className="flex items-center justify-between gap-4 border-t pt-5">
+          <Label htmlFor="dark-mode" className="flex items-center gap-2">
+            <Moon className="h-4 w-4 text-primary" /> Black background
+          </Label>
+          <Switch id="dark-mode" checked={!!profile?.theme_dark} onCheckedChange={saveDark} />
+        </div>
+      </div>
+
+      <div className="paper-card mt-6 space-y-4 p-6 sm:p-8">
+        <h2 className="text-2xl font-semibold">About me</h2>
+        <div className="grid grid-cols-2 gap-3">
+          {(["female", "male"] as const).map((g) => (
+            <Button
+              key={g}
+              variant={profile?.gender === g ? "hero" : "outline"}
+              onClick={() => saveGender(g)}
+            >
+              {g === "female" ? "Female 👑" : "Male 🤴"}
+            </Button>
+          ))}
+        </div>
+        <Button variant="outline" className="w-full" onClick={allowNotifications}>
+          <Bell /> Allow notifications
+        </Button>
+        {!isMedianApp() && (
+          <p className="text-xs text-muted-foreground">Phone alerts work in the Android app.</p>
         )}
       </div>
     </main>
