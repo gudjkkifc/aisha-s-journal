@@ -244,6 +244,44 @@ export type Database = {
         }
         Relationships: []
       }
+      user_locks: {
+        Row: {
+          appeal: string | null
+          appeal_at: string | null
+          created_at: string
+          created_by: string
+          locked_until: string
+          reason: string
+          user_id: string
+        }
+        Insert: {
+          appeal?: string | null
+          appeal_at?: string | null
+          created_at?: string
+          created_by?: string
+          locked_until: string
+          reason?: string
+          user_id: string
+        }
+        Update: {
+          appeal?: string | null
+          appeal_at?: string | null
+          created_at?: string
+          created_by?: string
+          locked_until?: string
+          reason?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_locks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -289,6 +327,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      submit_lock_appeal: { Args: { _text: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "user"

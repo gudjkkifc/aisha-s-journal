@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { GenderPrompt } from "@/components/GenderPrompt";
+import { LockScreen } from "@/components/LockScreen";
 import { Greeting } from "@/components/Greeting";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Toaster } from "@/components/ui/sonner";
@@ -136,6 +137,7 @@ function RootComponent() {
         <Outlet />
         <GenderPrompt />
         <Greeting />
+        <LockScreen />
         <Toaster position="top-center" />
       </AuthProvider>
     </QueryClientProvider>

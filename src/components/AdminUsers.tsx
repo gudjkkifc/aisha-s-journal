@@ -21,6 +21,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/supabase/client";
+import { LockStatus, LockUserControls } from "@/components/LockUserControls";
+import { allLocksQuery } from "@/lib/locks";
 import { deleteUserAccount } from "@/lib/admin.functions";
 import { useAuth } from "@/lib/auth";
 
@@ -50,6 +52,7 @@ export function AdminUsers() {
   const { user: me } = useAuth();
   const queryClient = useQueryClient();
   const deleteAccount = useServerFn(deleteUserAccount);
+  const { data: locks } = useQuery(allLocksQuery);
 
   async function remove(id: string, label: string) {
     setDeleting(id);
@@ -117,6 +120,7 @@ export function AdminUsers() {
           {filtered.map((u) => {
             const online =
               u.signed_in && !!u.last_active_at && Date.now() - new Date(u.last_active_at).getTime() < ONLINE_WINDOW_MS;
+            const lock = locks?.find((l) => l.user_id === u.id);
             return (
               <li key={u.id} className="paper-card flex flex-wrap items-center gap-3 p-4">
                 <div className="relative shrink-0">
@@ -141,6 +145,9 @@ export function AdminUsers() {
                   <Badge variant={u.signed_in ? "default" : "outline"}>
                     {online ? "Online" : u.signed_in ? "Signed in" : "Signed out"}
                   </Badge>
+                  {!u.is_admin && u.id !== me?.id && (
+                    <LockUserControls userId={u.id} name={u.display_name || u.email || "This person"} lock={lock} />
+                  )}
                   {!u.is_admin && u.id !== me?.id && (
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
@@ -176,6 +183,7 @@ export function AdminUsers() {
                     </AlertDialog>
                   )}
                 </div>
+                <LockStatus lock={lock} />
               </li>
             );
           })}

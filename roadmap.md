@@ -1,5 +1,6 @@
 # Roadmap
 
+- [x] Admin can lock a user for a set time; user sees countdown + can send apology
 - [ ] Offline mode (Android/Median): app opens offline, entries/photos/voice/plans/bucket list readable + writable offline, sync when back online
 - [x] Gender choice at sign-up/login (female → pink default, male → blue/black default; both can customise later)
 - [x] System notifications + alarms: new updates, calendar plan reminders
