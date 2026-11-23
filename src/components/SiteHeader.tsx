@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { BookHeart, CalendarDays, ListChecks, LogOut, ShieldCheck, UserRound } from "lucide-react";
 
 import { Heart } from "@/components/Heart";
+import { NotificationBell } from "@/components/NotificationBell";
 import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -77,6 +78,7 @@ export function SiteHeader() {
                 </Link>
               </Button>
             )}
+            <NotificationBell />
             <DropdownMenu>
               <DropdownMenuTrigger className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <UserAvatar
