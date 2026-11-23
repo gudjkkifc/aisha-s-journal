@@ -64,6 +64,20 @@
       "when": 1795468071858,
       "tag": "0008_user_locks",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795468521333,
+      "tag": "0009_super_admin_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795468535433,
+      "tag": "0010_super_admin_locks",
+      "breakpoints": true
     }
   ]
 }
