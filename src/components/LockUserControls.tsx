@@ -12,7 +12,7 @@ import { lockUntil, type LockUnit } from "@/lib/locks";
 
 type Lock = { locked_until: string; reason: string; appeal: string | null; appeal_at: string | null };
 
-export function LockUserControls({ userId, name, lock }: { userId: string; name: string; lock?: Lock }) {
+export function LockUserControls({ userId, name, lock }: { userId: string; name: string; lock?: Lock | undefined }) {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState("1");
@@ -37,7 +37,7 @@ export function LockUserControls({ userId, name, lock }: { userId: string; name:
   }
   async function unlock() {
     const { error } = await supabase.from("user_locks").delete().eq("user_id", userId);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(`${name} is unlocked`);
     qc.invalidateQueries({ queryKey: ["admin-locks"] });
   }
@@ -74,7 +74,7 @@ export function LockUserControls({ userId, name, lock }: { userId: string; name:
   );
 }
 
-export function LockStatus({ lock }: { lock?: Lock }) {
+export function LockStatus({ lock }: { lock?: Lock | undefined }) {
   if (!lock || new Date(lock.locked_until).getTime() <= Date.now()) return null;
   return (
     <div className="mt-2 w-full rounded-md bg-secondary p-2 text-xs">

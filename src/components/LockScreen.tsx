@@ -33,7 +33,7 @@ export function LockScreen() {
     setSending(true);
     const { error } = await supabase.rpc("submit_lock_appeal", { _text: text });
     setSending(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setText("");
     toast.success("Sent to the admin 🩷");
     queryClient.invalidateQueries({ queryKey: ["my-lock", user!.id] });
