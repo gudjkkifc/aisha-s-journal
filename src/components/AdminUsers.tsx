@@ -53,6 +53,14 @@ export function AdminUsers() {
   const queryClient = useQueryClient();
   const deleteAccount = useServerFn(deleteUserAccount);
   const { data: locks } = useQuery(allLocksQuery);
+  const { data: isSuper } = useQuery({
+    queryKey: ["is-super-admin", me?.id],
+    enabled: !!me,
+    queryFn: async () => {
+      const { data } = await supabase.rpc("has_role", { _user_id: me!.id, _role: "super_admin" });
+      return !!data;
+    },
+  });
 
   async function remove(id: string, label: string) {
     setDeleting(id);
@@ -145,7 +153,7 @@ export function AdminUsers() {
                   <Badge variant={u.signed_in ? "default" : "outline"}>
                     {online ? "Online" : u.signed_in ? "Signed in" : "Signed out"}
                   </Badge>
-                  {!u.is_admin && u.id !== me?.id && (
+                  {(isSuper || !u.is_admin) && u.id !== me?.id && (
                     <LockUserControls userId={u.id} name={u.display_name || u.email || "This person"} lock={lock} />
                   )}
                   {!u.is_admin && u.id !== me?.id && (
