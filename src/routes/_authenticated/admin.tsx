@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { AdminAnnouncements } from "@/components/AdminAnnouncements";
 import { AdminPlans } from "@/components/AdminPlans";
 import { AdminUsers } from "@/components/AdminUsers";
+import { VideoGallery } from "@/components/VideoGallery";
 import { PhotoGrid } from "@/components/PhotoGrid";
 import { VoiceNotes } from "@/components/VoiceNotes";
 import { ReactableBody } from "@/components/ReactableBody";
@@ -41,9 +42,9 @@ export const Route = createFileRoute("/_authenticated/admin")({
   },
   head: () => ({
     meta: [
-      { title: "Admin panel — Aisha's journal" },
+      { title: "Admin panel — My journal" },
       { name: "description", content: "Review journal entries and remove harmful content." },
-      { property: "og:title", content: "Admin panel — Aisha's journal" },
+      { property: "og:title", content: "Admin panel — My journal" },
       { property: "og:description", content: "Review journal entries and remove harmful content." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -93,7 +94,7 @@ function AdminPage() {
       toast.error(error.message);
       return;
     }
-    await removeMedia([...entry.photo_paths, ...(entry.audio_paths ?? [])]);
+    await removeMedia([...entry.photo_paths, ...(entry.audio_paths ?? []), ...(entry.video_paths ?? [])]);
     queryClient.invalidateQueries({ queryKey: ["entries"] });
     toast.success("Entry removed");
   }
@@ -191,6 +192,7 @@ function AdminPage() {
                 <li key={entry.id} className="paper-card p-5">
                   <div className="flex items-start gap-3">
                     <UserAvatar
+                      expandable
                       path={entry.profiles?.avatar_path}
                       name={entry.profiles?.display_name}
                       className="h-10 w-10"
@@ -221,7 +223,7 @@ function AdminPage() {
                         <AlertDialogHeader>
                           <AlertDialogTitle>Remove this entry?</AlertDialogTitle>
                           <AlertDialogDescription>
-                            This permanently deletes the entry, its photos and voice notes for{" "}
+                            This permanently deletes the entry, its photos, videos and voice notes for{" "}
                             {entry.profiles?.display_name || "this writer"}.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
@@ -253,6 +255,7 @@ function AdminPage() {
                   )}
                   <VoiceNotes paths={entry.audio_paths ?? []} className="mt-4" />
                   <PhotoGrid paths={entry.photo_paths} className="mt-4 sm:grid-cols-4" />
+                  <VideoGallery paths={entry.video_paths ?? []} className="mt-4" />
                 </li>
               ))}
             </ul>

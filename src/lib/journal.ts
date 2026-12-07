@@ -5,6 +5,14 @@ import { audioExtension } from "@/lib/voice";
 
 export const MEDIA_BUCKET = "journal-media";
 export const MAX_PHOTOS = 6;
+export const MAX_VIDEOS = 3;
+export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+
+export function validateVideo(file: { type: string; size: number }): string | null {
+  if (!file.type.startsWith("video/")) return "Only videos can be added.";
+  if (file.size > MAX_VIDEO_BYTES) return "Each video must be 50 MB or smaller.";
+  return null;
+}
 export const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
 export const MOODS = ["🩷", "😊", "🥰", "😌", "😢", "😤", "🤩", "😴"] as const;
@@ -68,6 +76,7 @@ export type Entry = {
   mood: string | null;
   photo_paths: string[];
   audio_paths: string[];
+  video_paths: string[];
   created_at: string;
   updated_at: string;
 };

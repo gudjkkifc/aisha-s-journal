@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Camera, ListChecks, Mic, PenLine } from "lucide-react";
+import { CalendarDays, Camera, ListChecks, Mic, PenLine, Video } from "lucide-react";
 
 import { AnnouncementsBanner } from "@/components/AnnouncementsBanner";
 import { Heart } from "@/components/Heart";
@@ -11,9 +11,9 @@ import { formatEntryDate, myEntriesQuery, profileQuery, useSignedUrls, type Entr
 export const Route = createFileRoute("/_authenticated/journal/")({
   head: () => ({
     meta: [
-      { title: "My journal — Aisha's journal" },
+      { title: "Entries — My journal" },
       { name: "description", content: "All your private journal entries in one place." },
-      { property: "og:title", content: "My journal — Aisha's journal" },
+      { property: "og:title", content: "Entries — My journal" },
       { property: "og:description", content: "All your private journal entries in one place." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -122,6 +122,9 @@ function EntryCard({ entry }: { entry: Entry }) {
               <Mic className="h-3.5 w-3.5" /> {entry.audio_paths.length} voice{" "}
               {entry.audio_paths.length === 1 ? "note" : "notes"}
             </span>
+          )}
+          {(entry.video_paths?.length ?? 0) > 0 && (
+            <span className="inline-flex items-center gap-1"><Video className="h-3.5 w-3.5" /> {entry.video_paths.length} {entry.video_paths.length === 1 ? "video" : "videos"}</span>
           )}
           {entry.photo_paths.length > 1 && (
             <span className="inline-flex items-center gap-1">

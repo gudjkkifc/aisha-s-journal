@@ -17,9 +17,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/bucket-list")({
   head: () => ({
     meta: [
-      { title: "Bucket list — Aisha's journal" },
+      { title: "Bucket list — My journal" },
       { name: "description", content: "Your private list of dreams and things to do one day." },
-      { property: "og:title", content: "Bucket list — Aisha's journal" },
+      { property: "og:title", content: "Bucket list — My journal" },
       { property: "og:description", content: "Your private list of dreams and things to do one day." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

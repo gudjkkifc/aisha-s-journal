@@ -27,9 +27,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/calendar")({
   head: () => ({
     meta: [
-      { title: "Calendar — Aisha's journal" },
+      { title: "Calendar — My journal" },
       { name: "description", content: "See your journal entries by day and plan what's coming up." },
-      { property: "og:title", content: "Calendar — Aisha's journal" },
+      { property: "og:title", content: "Calendar — My journal" },
       { property: "og:description", content: "See your journal entries by day and plan what's coming up." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

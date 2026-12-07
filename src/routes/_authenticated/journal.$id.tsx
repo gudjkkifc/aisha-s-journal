@@ -5,6 +5,7 @@ import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { EntryEditor } from "@/components/EntryEditor";
+import { VideoGallery } from "@/components/VideoGallery";
 import { PhotoGrid } from "@/components/PhotoGrid";
 import { VoiceNotes } from "@/components/VoiceNotes";
 import { ReactableBody } from "@/components/ReactableBody";
@@ -29,9 +30,9 @@ import { entryReactionsQuery } from "@/lib/reactions";
 export const Route = createFileRoute("/_authenticated/journal/$id")({
   head: () => ({
     meta: [
-      { title: "Journal entry — Aisha's journal" },
+      { title: "Journal entry — My journal" },
       { name: "description", content: "Read and edit your journal entry." },
-      { property: "og:title", content: "Journal entry — Aisha's journal" },
+      { property: "og:title", content: "Journal entry — My journal" },
       { property: "og:description", content: "Read and edit your journal entry." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
@@ -58,7 +59,7 @@ function EntryPage() {
       toast.error(error.message);
       return;
     }
-    await removeMedia([...entry.photo_paths, ...(entry.audio_paths ?? [])]);
+    await removeMedia([...entry.photo_paths, ...(entry.audio_paths ?? []), ...(entry.video_paths ?? [])]);
     queryClient.invalidateQueries({ queryKey: ["entries"] });
     toast.success("Entry deleted");
     navigate({ to: "/journal" });
@@ -109,6 +110,7 @@ function EntryPage() {
           <div className="space-y-6 p-5 sm:p-8">
             <VoiceNotes paths={entry.audio_paths ?? []} />
             <PhotoGrid paths={entry.photo_paths} />
+            <VideoGallery paths={entry.video_paths ?? []} />
             {entry.user_id === user.id && (
               <div className="flex flex-wrap justify-end gap-2">
                 <AlertDialog>
@@ -120,7 +122,7 @@ function EntryPage() {
                   <AlertDialogContent>
                     <AlertDialogHeader>
                       <AlertDialogTitle>Delete this entry?</AlertDialogTitle>
-                      <AlertDialogDescription>The writing, photos and voice notes will be gone for good.</AlertDialogDescription>
+                      <AlertDialogDescription>The writing, photos, videos and voice notes will be gone for good.</AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel>Keep it</AlertDialogCancel>

@@ -79,10 +79,3 @@ export function swatchColor(hue: number) {
   return `oklch(0.64 0.21 ${normalizeHue(hue + 3)})`;
 }
 
-/** "Aisha" -> "Aisha's", "James" -> "James'". Signed-out visitors (or no name yet) see "Aisha's". */
-export function journalOwner(displayName: string | null | undefined, signedIn: boolean): string {
-  if (!signedIn) return "Aisha's";
-  const first = (displayName ?? "").trim().split(/\s+/)[0] ?? "";
-  if (!first) return "My";
-  return /s$/i.test(first) ? `${first}'` : `${first}'s`;
-}

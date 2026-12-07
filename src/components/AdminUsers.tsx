@@ -57,7 +57,8 @@ export function AdminUsers() {
     queryKey: ["is-super-admin", me?.id],
     enabled: !!me,
     queryFn: async () => {
-      const { data } = await supabase.rpc("has_role", { _user_id: me!.id, _role: "super_admin" });
+      if (!me) return false;
+      const { data } = await supabase.rpc("has_role", { _user_id: me.id, _role: "super_admin" });
       return !!data;
     },
   });
@@ -132,9 +133,9 @@ export function AdminUsers() {
             return (
               <li key={u.id} className="paper-card flex flex-wrap items-center gap-3 p-4">
                 <div className="relative shrink-0">
-                  <UserAvatar path={u.avatar_path} name={u.display_name || u.email} className="h-11 w-11" />
+                  <UserAvatar expandable path={u.avatar_path} name={u.display_name || u.email} className="h-11 w-11" />
                   {online && (
-                    <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-card bg-primary" />
+                    <span className="pointer-events-none absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-card bg-primary" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -174,7 +175,7 @@ export function AdminUsers() {
                           <AlertDialogTitle>Delete this account?</AlertDialogTitle>
                           <AlertDialogDescription>
                             {u.display_name || u.email} will be signed out and can no longer log in. All of
-                            their entries, photos, voice notes, calendar plans and bucket list are deleted
+                            their entries, photos, videos, voice notes, calendar plans and bucket list are deleted
                             forever. This can't be undone.
                           </AlertDialogDescription>
                         </AlertDialogHeader>

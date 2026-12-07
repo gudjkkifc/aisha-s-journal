@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth, useIsAdmin, useSignOut } from "@/lib/auth";
 import { profileQuery } from "@/lib/journal";
-import { applyDark, applyHue, journalOwner } from "@/lib/theme";
+import { applyDark, applyHue } from "@/lib/theme";
 
 export function SiteHeader() {
   const { user, loading } = useAuth();
@@ -27,10 +27,7 @@ export function SiteHeader() {
     ...profileQuery(user?.id ?? ""),
     enabled: !!user,
   });
-  const ownerName = journalOwner(
-    profile?.display_name || (user?.user_metadata?.["display_name"] as string | undefined),
-    !!user,
-  );
+
 
   // Each person's chosen site colour follows them; signed-out visitors see the default pink.
   useEffect(() => {
@@ -50,7 +47,7 @@ export function SiteHeader() {
         <Link to="/" className="flex min-w-0 items-center gap-2">
           <Heart className="h-7 w-7 text-primary" />
           <span className="truncate pr-2 font-display text-xl font-semibold tracking-tight">
-            {ownerName} <span className="font-script text-2xl text-primary">journal</span>
+            My <span className="font-script text-2xl text-primary">journal</span>
           </span>
         </Link>
 

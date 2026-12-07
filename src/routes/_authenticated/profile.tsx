@@ -18,9 +18,9 @@ import { applyDark, applyHue, type Gender, COLOR_PRESETS, DEFAULT_HUE, normalize
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
     meta: [
-      { title: "My profile — Aisha's journal" },
+      { title: "My profile — My journal" },
       { name: "description", content: "Update your name, profile picture and site colour." },
-      { property: "og:title", content: "My profile — Aisha's journal" },
+      { property: "og:title", content: "My profile — My journal" },
       { property: "og:description", content: "Update your name, profile picture and site colour." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

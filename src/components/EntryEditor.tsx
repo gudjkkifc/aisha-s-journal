@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ImagePlus, Loader2, Trash2, X } from "lucide-react";
+import { ImagePlus, Loader2, Trash2, Video, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -11,12 +11,14 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   MAX_PHOTO_BYTES,
   MAX_PHOTOS,
+  MAX_VIDEOS,
   MOODS,
   removeMedia,
   uploadMedia,
   uploadVoiceNote,
   useSignedUrls,
   validatePhoto,
+  validateVideo,
   type Entry,
 } from "@/lib/journal";
 import { cn } from "@/lib/utils";
@@ -37,11 +39,17 @@ export function EntryEditor({ userId, entry, onSaved, onCancel }: Props) {
   const [newFiles, setNewFiles] = useState<File[]>([]);
   const [keptAudio, setKeptAudio] = useState<string[]>(entry?.audio_paths ?? []);
   const [newAudio, setNewAudio] = useState<Blob[]>([]);
+  const [keptVideos, setKeptVideos] = useState<string[]>(entry?.video_paths ?? []);
+  const [newVideos, setNewVideos] = useState<File[]>([]);
+  const videoInput = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const { data: signed } = useSignedUrls(keptPaths);
   const { data: signedAudio } = useSignedUrls(keptAudio);
+  const { data: signedVideos } = useSignedUrls(keptVideos);
+  const videoPreviews = useMemo(() => newVideos.map((f) => URL.createObjectURL(f)), [newVideos]);
+  useEffect(() => () => videoPreviews.forEach((u) => URL.revokeObjectURL(u)), [videoPreviews]);
   const previews = useMemo(() => newFiles.map((f) => URL.createObjectURL(f)), [newFiles]);
   useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
   const audioPreviews = useMemo(() => newAudio.map((b) => URL.createObjectURL(b)), [newAudio]);
@@ -49,6 +57,20 @@ export function EntryEditor({ userId, entry, onSaved, onCancel }: Props) {
 
   const total = keptPaths.length + newFiles.length;
   const totalAudio = keptAudio.length + newAudio.length;
+  const totalVideos = keptVideos.length + newVideos.length;
+
+  function addVideos(list: FileList | null) {
+    if (!list) return;
+    const accepted = Array.from(list).filter((file) => {
+      const problem = validateVideo(file);
+      if (problem) toast.error(`${file.name}: ${problem}`);
+      return !problem;
+    });
+    const room = Math.max(0, MAX_VIDEOS - totalVideos);
+    if (accepted.length > room) toast.error(`You can add up to ${MAX_VIDEOS} videos per entry.`);
+    setNewVideos((prev) => [...prev, ...accepted.slice(0, room)]);
+    if (videoInput.current) videoInput.current.value = "";
+  }
 
   function addRecording(blob: Blob) {
     if (blob.size > MAX_PHOTO_BYTES) {
@@ -77,8 +99,8 @@ export function EntryEditor({ userId, entry, onSaved, onCancel }: Props) {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (!title.trim() && !body.trim() && total === 0 && totalAudio === 0) {
-      toast.error("Write something, record a voice note or add a photo first 🩷");
+    if (!title.trim() && !body.trim() && total === 0 && totalAudio === 0 && totalVideos === 0) {
+      toast.error("Write something, record a voice note or add a photo or video first 🩷");
       return;
     }
     setSaving(true);
@@ -96,12 +118,19 @@ export function EntryEditor({ userId, entry, onSaved, onCancel }: Props) {
         uploaded.push(path);
         audioUploads.push(path);
       }
+      const videoUploads: string[] = [];
+      for (const file of newVideos) {
+        const path = await uploadMedia(userId, file, "video-");
+        uploaded.push(path);
+        videoUploads.push(path);
+      }
       const payload = {
         title: title.trim(),
         body: body.trim(),
         mood,
         photo_paths: [...keptPaths, ...photoUploads],
         audio_paths: [...keptAudio, ...audioUploads],
+        video_paths: [...keptVideos, ...videoUploads],
       };
       const query = entry
         ? supabase.from("entries").update(payload).eq("id", entry.id).select().single()
@@ -115,7 +144,8 @@ export function EntryEditor({ userId, entry, onSaved, onCancel }: Props) {
       if (entry) {
         const removed = entry.photo_paths.filter((p) => !keptPaths.includes(p));
         const removedAudio = (entry.audio_paths ?? []).filter((p) => !keptAudio.includes(p));
-        await removeMedia([...removed, ...removedAudio]);
+        const removedVideos = (entry.video_paths ?? []).filter((p) => !keptVideos.includes(p));
+        await removeMedia([...removed, ...removedAudio, ...removedVideos]);
       }
       toast.success(entry ? "Entry updated" : "Saved to your journal 🩷");
       onSaved(data as Entry);
@@ -210,8 +240,28 @@ export function EntryEditor({ userId, entry, onSaved, onCancel }: Props) {
           </div>
         )}
 
+        {totalVideos > 0 && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {keptVideos.map((path, i) => (
+              <div key={path} className="space-y-1">
+                <video src={signedVideos?.[path]} controls playsInline preload="metadata" aria-label={`Video ${i + 1}`} className="aspect-video w-full rounded-lg bg-muted object-contain" />
+                <Button type="button" variant="ghost" size="sm" disabled={saving} onClick={() => setKeptVideos((prev) => prev.filter((p) => p !== path))}><Trash2 /> Remove video</Button>
+              </div>
+            ))}
+            {videoPreviews.map((src, i) => (
+              <div key={src} className="space-y-1">
+                <video src={src} controls playsInline preload="metadata" aria-label={`New video ${i + 1}`} className="aspect-video w-full rounded-lg bg-muted object-contain" />
+                <Button type="button" variant="ghost" size="sm" disabled={saving} onClick={() => setNewVideos((prev) => prev.filter((_, idx) => idx !== i))}><Trash2 /> Remove video</Button>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+          <div className="flex flex-wrap gap-2">
+            <input ref={videoInput} type="file" accept="video/*" multiple hidden onChange={(e) => addVideos(e.target.files)} />
+            <Button type="button" variant="soft" onClick={() => videoInput.current?.click()} disabled={totalVideos >= MAX_VIDEOS || saving}>
+              <Video /> Add videos <span className="text-xs opacity-70">{totalVideos}/{MAX_VIDEOS}</span>
+            </Button>
             <input
               ref={fileInput}
               type="file"
@@ -244,6 +294,7 @@ export function EntryEditor({ userId, entry, onSaved, onCancel }: Props) {
             </Button>
           </div>
         </div>
+        <p className="text-xs text-muted-foreground">Videos: up to 50 MB each.</p>
       </div>
     </form>
   );

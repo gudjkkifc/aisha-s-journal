@@ -8,9 +8,9 @@ import { formatEntryDate } from "@/lib/journal";
 export const Route = createFileRoute("/_authenticated/journal/new")({
   head: () => ({
     meta: [
-      { title: "New entry — Aisha's journal" },
+      { title: "New entry — My journal" },
       { name: "description", content: "Write a new journal entry and add your photos." },
-      { property: "og:title", content: "New entry — Aisha's journal" },
+      { property: "og:title", content: "New entry — My journal" },
       { property: "og:description", content: "Write a new journal entry and add your photos." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

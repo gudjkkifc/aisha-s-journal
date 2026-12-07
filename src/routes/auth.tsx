@@ -28,10 +28,10 @@ export const Route = createFileRoute("/auth")({
   },
   head: () => ({
     meta: [
-      { title: "Sign in — Aisha's journal" },
-      { name: "description", content: "Sign in or create your account for Aisha's journal." },
-      { property: "og:title", content: "Sign in — Aisha's journal" },
-      { property: "og:description", content: "Sign in or create your account for Aisha's journal." },
+      { title: "Sign in — My journal" },
+      { name: "description", content: "Sign in or create your account for My journal." },
+      { property: "og:title", content: "Sign in — My journal" },
+      { property: "og:description", content: "Sign in or create your account for My journal." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
