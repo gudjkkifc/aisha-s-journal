@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { AdminAnnouncements } from "@/components/AdminAnnouncements";
 import { AdminPlans } from "@/components/AdminPlans";
 import { AdminUsers } from "@/components/AdminUsers";
+import { AdminWithdrawals } from "@/components/AdminWithdrawals";
 import { VideoGallery } from "@/components/VideoGallery";
 import { PhotoGrid } from "@/components/PhotoGrid";
 import { VoiceNotes } from "@/components/VoiceNotes";
@@ -126,11 +127,13 @@ function AdminPage() {
           <TabsTrigger value="announcements" className="rounded-full px-4">
             <Megaphone /> Announcements
           </TabsTrigger>
+          <TabsTrigger value="withdrawals" className="rounded-full px-4">Withdrawals</TabsTrigger>
         </TabsList>
 
         <TabsContent value="announcements">
           <AdminAnnouncements />
         </TabsContent>
+        <TabsContent value="withdrawals"><AdminWithdrawals /></TabsContent>
 
         <TabsContent value="plans">
           <AdminPlans />

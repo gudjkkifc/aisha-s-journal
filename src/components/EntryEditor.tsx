@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ImagePlus, Loader2, Trash2, Video, X } from "lucide-react";
 import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +33,7 @@ type Props = {
 };
 
 export function EntryEditor({ userId, entry, onSaved, onCancel }: Props) {
+  const queryClient = useQueryClient();
   const [title, setTitle] = useState(entry?.title ?? "");
   const [body, setBody] = useState(entry?.body ?? "");
   const [mood, setMood] = useState<string | null>(entry?.mood ?? null);
@@ -148,6 +150,7 @@ export function EntryEditor({ userId, entry, onSaved, onCancel }: Props) {
         await removeMedia([...removed, ...removedAudio, ...removedVideos]);
       }
       toast.success(entry ? "Entry updated" : "Saved to your journal 🩷");
+      queryClient.invalidateQueries({ queryKey: ["rewards", userId] });
       onSaved(data as Entry);
     } catch (err) {
       await removeMedia(uploaded);

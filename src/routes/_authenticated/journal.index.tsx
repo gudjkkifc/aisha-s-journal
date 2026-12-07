@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Camera, ListChecks, Mic, PenLine, Video } from "lucide-react";
+import { CalendarDays, Camera, ListChecks, Mic, PenLine, Video, Wallet } from "lucide-react";
 
 import { AnnouncementsBanner } from "@/components/AnnouncementsBanner";
 import { Heart } from "@/components/Heart";
@@ -39,6 +39,7 @@ function JournalList() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button asChild variant="soft"><Link to="/earnings"><Wallet /> Rewards</Link></Button>
           <Button asChild variant="soft">
             <Link to="/calendar">
               <CalendarDays /> Calendar

@@ -219,6 +219,39 @@ export type Database = {
           },
         ]
       }
+      entry_rewards: {
+        Row: {
+          amount: number
+          earned_at: string
+          entry_id: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          earned_at?: string
+          entry_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          earned_at?: string
+          entry_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entry_rewards_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_path: string | null
@@ -311,6 +344,51 @@ export type Database = {
         }
         Relationships: []
       }
+      withdrawal_requests: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          mpesa_number: string
+          payment_reference: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          mpesa_number: string
+          payment_reference?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          mpesa_number?: string
+          payment_reference?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "withdrawal_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -338,6 +416,14 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      request_withdrawal: {
+        Args: { _amount: number; _mpesa: string }
+        Returns: string
+      }
+      review_withdrawal: {
+        Args: { _id: string; _reference?: string; _status: string }
+        Returns: undefined
       }
       submit_lock_appeal: { Args: { _text: string }; Returns: undefined }
     }

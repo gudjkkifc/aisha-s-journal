@@ -85,6 +85,13 @@
       "when": 1796631106158,
       "tag": "0011_entry_video_uploads",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796631416045,
+      "tag": "0012_writing_rewards_withdrawals",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { BookHeart, CalendarDays, ListChecks, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { BookHeart, CalendarDays, ListChecks, LogOut, ShieldCheck, UserRound, Wallet } from "lucide-react";
 
 import { Heart } from "@/components/Heart";
 import { NotificationBell } from "@/components/NotificationBell";
@@ -111,6 +111,9 @@ export function SiteHeader() {
                     </Link>
                   </DropdownMenuItem>
                 )}
+                <DropdownMenuItem asChild>
+                  <Link to="/earnings"><Wallet /> Writing rewards</Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link to="/profile">
                     <UserRound /> Profile

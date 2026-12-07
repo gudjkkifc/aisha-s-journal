@@ -7,3 +7,4 @@
 - [x] Daily voice greeting: "Hey queen, tell me how your day has been" (female) / "Hello, tell me how your day has been" (male)
 
 - [ ] Full-size admin profile pictures, entry video uploads, and rename site to My journal
+- [ ] Daily streaks, KSh 1 per typed entry, M-Pesa withdrawal requests and admin email alerts
