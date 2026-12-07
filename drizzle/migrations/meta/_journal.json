@@ -78,6 +78,13 @@
       "when": 1795468535433,
       "tag": "0010_super_admin_locks",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796631106158,
+      "tag": "0011_entry_video_uploads",
+      "breakpoints": true
     }
   ]
 }

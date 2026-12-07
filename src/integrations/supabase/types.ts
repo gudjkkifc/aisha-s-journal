@@ -23,6 +23,7 @@ export type Database = {
           kind: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           created_at?: string
@@ -51,6 +52,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           done?: boolean
@@ -93,6 +95,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_date: string
@@ -140,7 +143,9 @@ export type Database = {
           title: string
           updated_at: string
           user_id: string
+          video_paths: string[]
         }
+        ComputedFields: never
         Insert: {
           audio_paths?: string[]
           body?: string
@@ -151,6 +156,7 @@ export type Database = {
           title?: string
           updated_at?: string
           user_id: string
+          video_paths?: string[]
         }
         Update: {
           audio_paths?: string[]
@@ -162,6 +168,7 @@ export type Database = {
           title?: string
           updated_at?: string
           user_id?: string
+          video_paths?: string[]
         }
         Relationships: [
           {
@@ -183,6 +190,7 @@ export type Database = {
           line_text: string
           reactor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           emoji: string
@@ -222,6 +230,7 @@ export type Database = {
           theme_hue: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_path?: string | null
           created_at?: string
@@ -254,6 +263,7 @@ export type Database = {
           reason: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           appeal?: string | null
           appeal_at?: string | null
@@ -288,6 +298,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -306,7 +317,7 @@ export type Database = {
     }
     Functions: {
       admin_list_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_path: string
           display_name: string

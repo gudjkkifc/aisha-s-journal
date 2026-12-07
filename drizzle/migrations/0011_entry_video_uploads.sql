@@ -1,0 +1,1 @@
+ALTER TABLE public.entries ADD COLUMN video_paths text[] NOT NULL DEFAULT '{}'::text[];
