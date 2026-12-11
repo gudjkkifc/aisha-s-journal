@@ -1,7 +1,7 @@
 // Server-only: sends phone notifications through OneSignal (used by Median's push add-on).
-// Callers read the keys from process.env inside their handler and pass them in.
+// Callers read the app and connector credentials from process.env inside their handler.
 
-export type PushKeys = { appId: string; apiKey: string };
+export type PushKeys = { appId: string; gatewayKey: string; connectionKey: string };
 
 type PushMessage = {
   title: string;
@@ -14,10 +14,14 @@ type PushMessage = {
   sendAfter?: Date;
 };
 
-const API = "https://api.onesignal.com";
+const API = "https://connector-gateway.lovable.dev/udc_onesignal";
 
-function authHeader(apiKey: string) {
-  return apiKey.startsWith("os_v2_") ? `Key ${apiKey}` : `Basic ${apiKey}`;
+function authHeaders(keys: PushKeys, includeJson = false): Record<string, string> {
+  return {
+    Authorization: `Bearer ${keys.gatewayKey}`,
+    "X-Connection-Api-Key": keys.connectionKey,
+    ...(includeJson ? { "Content-Type": "application/json" } : {}),
+  };
 }
 
 function oneSignalTime(d: Date) {
@@ -39,7 +43,7 @@ export async function sendPush(keys: PushKeys, msg: PushMessage): Promise<string
 
   const res = await fetch(`${API}/notifications?c=push`, {
     method: "POST",
-    headers: { Authorization: authHeader(keys.apiKey), "Content-Type": "application/json" },
+    headers: authHeaders(keys, true),
     body: JSON.stringify(body),
   });
   const text = await res.text();
@@ -63,7 +67,7 @@ export async function sendPush(keys: PushKeys, msg: PushMessage): Promise<string
 export async function cancelPush(keys: PushKeys, notificationId: string) {
   const res = await fetch(
     `${API}/notifications/${encodeURIComponent(notificationId)}?app_id=${encodeURIComponent(keys.appId)}`,
-    { method: "DELETE", headers: { Authorization: authHeader(keys.apiKey) } },
+    { method: "DELETE", headers: authHeaders(keys) },
   );
   if (!res.ok && res.status !== 404) {
     const text = await res.text();

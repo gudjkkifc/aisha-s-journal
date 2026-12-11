@@ -234,9 +234,20 @@ function DayPanel({
     setTime("");
     setNotes("");
     queryClient.invalidateQueries({ queryKey: ["calendar-events"] });
-    toast.success("Plan added 🩷");
-    // The phone alarm is a bonus: the plan is saved even if this fails.
-    scheduleReminder({ data: { eventId: created.id } }).catch((err) => console.warn("Reminder not scheduled", err));
+    try {
+      const reminder = await scheduleReminder({ data: { eventId: created.id } });
+      if (reminder.scheduled) {
+        toast.success("Plan added and phone alarm scheduled 🩷");
+      } else if (reminder.reason === "not-configured") {
+        toast.success("Plan added 🩷", { description: "Phone alarms aren't connected yet." });
+      } else {
+        toast.success("Plan added 🩷");
+      }
+    } catch (err) {
+      toast.success("Plan added 🩷", {
+        description: `Phone alarm not scheduled: ${err instanceof Error ? err.message : "allow notifications in the Median app and try again."}`,
+      });
+    }
   }
 
   async function removePlan(id: string) {

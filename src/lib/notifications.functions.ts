@@ -5,8 +5,20 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { cancelPush, sendPush, type PushKeys } from "@/lib/push.server";
 
-function pushKeys(appId: string | undefined, apiKey: string | undefined): PushKeys | null {
-  return appId && apiKey ? { appId, apiKey } : null;
+function pushKeys(
+  appId: string | undefined,
+  gatewayKey: string | undefined,
+  connectionKey: string | undefined,
+): PushKeys | null {
+  return appId && gatewayKey && connectionKey ? { appId, gatewayKey, connectionKey } : null;
+}
+
+function configuredPushKeys() {
+  return pushKeys(
+    process.env["ONESIGNAL_APP_ID"],
+    process.env["LOVABLE_API_KEY"],
+    process.env["UDC_ONESIGNAL_API_KEY"],
+  );
 }
 
 function siteOrigin() {
@@ -22,7 +34,7 @@ export const schedulePlanReminder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => z.object({ eventId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
-    const keys = pushKeys(process.env["ONESIGNAL_APP_ID"], process.env["ONESIGNAL_REST_API_KEY"]);
+    const keys = configuredPushKeys();
     if (!keys) return { scheduled: false, reason: "not-configured" as const };
 
     const { data: event, error } = await context.supabase
@@ -54,7 +66,7 @@ export const cancelPlanReminder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => z.object({ eventId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
-    const keys = pushKeys(process.env["ONESIGNAL_APP_ID"], process.env["ONESIGNAL_REST_API_KEY"]);
+    const keys = configuredPushKeys();
     if (!keys) return { ok: true };
     const { data: event } = await context.supabase
       .from("calendar_events")
@@ -91,7 +103,7 @@ export const sendAnnouncement = createServerFn({ method: "POST" })
       .insert({ kind: data.kind, title: data.title, body: data.body, created_by: context.userId });
     if (error) throw new Error(`Couldn't save the announcement: ${error.message}`);
 
-    const keys = pushKeys(process.env["ONESIGNAL_APP_ID"], process.env["ONESIGNAL_REST_API_KEY"]);
+    const keys = configuredPushKeys();
     if (!keys) return { pushed: false };
     const id = await sendPush(keys, {
       title: data.kind === "feature" ? `✨ New: ${data.title}` : `📣 ${data.title}`,

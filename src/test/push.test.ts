@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { cancelPush, sendPush } from "@/lib/push.server";
 
-const keys = { appId: "test-app", apiKey: "os_v2_test" };
+const keys = { appId: "test-app", gatewayKey: "gateway-test", connectionKey: "connection-test" };
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -14,12 +14,18 @@ describe("OneSignal push", () => {
       sendAfter: new Date("2026-12-12T09:00:00Z"), url: "https://example.com/calendar",
     });
     expect(result).toBe("notification-1");
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://connector-gateway.lovable.dev/udc_onesignal/notifications?c=push");
     const request = fetchMock.mock.calls[0]?.[1];
     const body = JSON.parse(String(request?.body));
     expect(body.include_aliases).toEqual({ external_id: ["owner-1"] });
     expect(body.included_segments).toBeUndefined();
     expect(body.send_after).toBe("2026-12-12 09:00:00 GMT+0000");
     expect(body.target_channel).toBe("push");
+    expect(request?.headers).toEqual({
+      Authorization: "Bearer gateway-test",
+      "X-Connection-Api-Key": "connection-test",
+      "Content-Type": "application/json",
+    });
   });
 
   it("sends announcements to subscribed devices", async () => {
