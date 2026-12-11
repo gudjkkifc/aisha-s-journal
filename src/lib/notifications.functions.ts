@@ -60,6 +60,7 @@ export const cancelPlanReminder = createServerFn({ method: "POST" })
       .from("calendar_events")
       .select("reminder_push_id")
       .eq("id", data.eventId)
+      .eq("user_id", context.userId)
       .maybeSingle();
     if (event?.reminder_push_id) await cancelPush(keys, event.reminder_push_id);
     return { ok: true };
@@ -92,10 +93,10 @@ export const sendAnnouncement = createServerFn({ method: "POST" })
 
     const keys = pushKeys(process.env["ONESIGNAL_APP_ID"], process.env["ONESIGNAL_REST_API_KEY"]);
     if (!keys) return { pushed: false };
-    await sendPush(keys, {
+    const id = await sendPush(keys, {
       title: data.kind === "feature" ? `✨ New: ${data.title}` : `📣 ${data.title}`,
       message: data.body || data.title,
       url: `${siteOrigin()}/journal`,
     });
-    return { pushed: true };
+    return { pushed: !!id };
   });

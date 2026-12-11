@@ -36,6 +36,7 @@ function ProfilePage() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [requestingNotifications, setRequestingNotifications] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const [hue, setHue] = useState(DEFAULT_HUE);
 
@@ -81,9 +82,14 @@ function ProfilePage() {
   }
 
   async function allowNotifications() {
-    const ok = await requestPushPermission();
-    if (ok) toast.success("Notifications are on 🔔");
-    else toast.error("Notifications work in the phone app.");
+    setRequestingNotifications(true);
+    try {
+      const ok = await requestPushPermission();
+      if (ok) toast.success("Notification permission requested. Allow it on your phone when prompted.");
+      else toast.error("Open the Median Android app with OneSignal enabled to allow phone notifications.");
+    } finally {
+      setRequestingNotifications(false);
+    }
   }
 
   useEffect(() => {
@@ -235,8 +241,8 @@ function ProfilePage() {
             </Button>
           ))}
         </div>
-        <Button variant="outline" className="w-full" onClick={allowNotifications}>
-          <Bell /> Allow notifications
+        <Button variant="outline" className="w-full" onClick={allowNotifications} disabled={requestingNotifications}>
+          {requestingNotifications ? <Loader2 className="animate-spin" /> : <Bell />} Allow notifications
         </Button>
         {!isMedianApp() && (
           <p className="text-xs text-muted-foreground">Phone alerts work in the Android app.</p>

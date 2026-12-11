@@ -27,7 +27,7 @@ export function AdminAnnouncements() {
     setBusy(true);
     try {
       const res = await send({ data: { kind, title: title.trim(), body: body.trim() } });
-      toast.success(res.pushed ? "Sent to everyone's phone 📣" : "Posted in the app (phone notifications aren't set up yet)");
+      toast.success(res.pushed ? "Posted and accepted by OneSignal 📣" : "Posted in the app; no phone notification was created.");
       setTitle("");
       setBody("");
       queryClient.invalidateQueries({ queryKey: ["announcements"] });

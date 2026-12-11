@@ -45,13 +45,18 @@ export async function sendPush(keys: PushKeys, msg: PushMessage): Promise<string
   const text = await res.text();
   if (!res.ok) {
     console.error(`OneSignal send failed [${res.status}]: ${text}`);
-    throw new Error(`Notification service error (${res.status})`);
+    throw new Error(`OneSignal request failed [${res.status}]: ${text}`);
   }
   try {
-    const json = JSON.parse(text) as { id?: string };
+    const json = JSON.parse(text) as { id?: string; errors?: unknown };
+    if (json.errors && !json.id) {
+      console.error(`OneSignal rejected notification: ${text}`);
+      throw new Error(`OneSignal couldn't send this notification: ${JSON.stringify(json.errors)}`);
+    }
     return json.id || null;
-  } catch {
-    return null;
+  } catch (error) {
+    if (error instanceof SyntaxError) throw new Error("OneSignal returned an unreadable response.");
+    throw error;
   }
 }
 
@@ -61,6 +66,8 @@ export async function cancelPush(keys: PushKeys, notificationId: string) {
     { method: "DELETE", headers: { Authorization: authHeader(keys.apiKey) } },
   );
   if (!res.ok && res.status !== 404) {
-    console.error(`OneSignal cancel failed [${res.status}]: ${await res.text()}`);
+    const text = await res.text();
+    console.error(`OneSignal cancel failed [${res.status}]: ${text}`);
+    throw new Error(`OneSignal cancellation failed [${res.status}]: ${text}`);
   }
 }

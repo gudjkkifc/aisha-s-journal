@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Connect OneSignal for Median Android plan reminders and announcements — waiting for OneSignal App ID and secure API-key connection
+
 - [x] Admin can lock a user for a set time; user sees countdown + can send apology
 - [ ] Offline mode (Android/Median): app opens offline, entries/photos/voice/plans/bucket list readable + writable offline, sync when back online
 - [x] Gender choice at sign-up/login (female → pink default, male → blue/black default; both can customise later)

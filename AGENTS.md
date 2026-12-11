@@ -40,3 +40,4 @@ use the editor.
 
 - Entry videos use a separate video_paths array and the shared private media upload/signing helpers; why: videos retain the same writer/admin privacy and deletion lifecycle as photos.
 - UserAvatar supports an opt-in full-picture dialog on admin surfaces; why: profile inspection reuses signed private URLs without changing ordinary avatar controls.
+- OneSignal sends count as accepted only when its response contains a notification ID, and cancellation is scoped to the caller's own plan; why: avoid false delivery claims and cancelling another user's reminders.
