@@ -8,7 +8,6 @@ import { AdminAnnouncements } from "@/components/AdminAnnouncements";
 import { AdminPlans } from "@/components/AdminPlans";
 import { AdminUsers } from "@/components/AdminUsers";
 import { AdminWithdrawals } from "@/components/AdminWithdrawals";
-import { AdminEntryTranslation } from "@/components/AdminEntryTranslation";
 import { VideoGallery } from "@/components/VideoGallery";
 import { PhotoGrid } from "@/components/PhotoGrid";
 import { VoiceNotes } from "@/components/VoiceNotes";
@@ -257,7 +256,6 @@ function AdminPage() {
                       className="mt-2 text-sm leading-relaxed"
                     />
                   )}
-                  {(entry.title || entry.body) && <AdminEntryTranslation entryId={entry.id} />}
                   <VoiceNotes paths={entry.audio_paths ?? []} className="mt-4" />
                   <PhotoGrid paths={entry.photo_paths} className="mt-4 sm:grid-cols-4" />
                   <VideoGallery paths={entry.video_paths ?? []} className="mt-4" />
