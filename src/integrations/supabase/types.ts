@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_entry_replies: {
+        Row: {
+          admin_id: string
+          body: string
+          created_at: string
+          entry_id: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_id: string
+          body: string
+          created_at?: string
+          entry_id: string
+          id?: string
+        }
+        Update: {
+          admin_id?: string
+          body?: string
+          created_at?: string
+          entry_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_entry_replies_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       announcements: {
         Row: {
           body: string

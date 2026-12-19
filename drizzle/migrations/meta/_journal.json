@@ -92,6 +92,20 @@
       "when": 1796631416045,
       "tag": "0012_writing_rewards_withdrawals",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797666591893,
+      "tag": "0013_admin_entry_replies",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797666606311,
+      "tag": "0014_optimize_admin_entry_reply_policies",
+      "breakpoints": true
     }
   ]
 }
